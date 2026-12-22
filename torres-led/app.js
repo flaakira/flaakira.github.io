@@ -120,9 +120,8 @@ async function conectar(t) {
     if (!torres.has(t.id)) return;
     if (i < 3) await new Promise((r) => setTimeout(r, 1000));
   }
-  if (t.lembrado) t.dispositivo = null; // na próxima, pede a torre ao Chrome de novo
-  if (t.dispositivo) t.insistir();
-  avisar(`Ainda não consegui conectar à ${rotulo(t)}${t.dispositivo ? '; vou continuar tentando' : ''}. Veja se ela está na tomada e se o app não está aberto em outra aba ou celular.`, true);
+  t.insistir();
+  avisar(`Ainda não consegui conectar à ${rotulo(t)}; vou continuar tentando. Veja se ela está na tomada e se o app não está aberto em outra aba ou celular. Se não voltar, use “Adicionar torre” e escolha-a de novo.`, true);
 }
 
 /* Histórico: guarda as torres já conectadas para mostrar o botão Reconectar ao abrir. */
@@ -148,8 +147,23 @@ function pedirDispositivo(filtro) {
   if (demo) return Promise.resolve(dispositivoFalso(filtro.name ?? 'MELK-OA21   XX', window.registro));
   return navigator.bluetooth.requestDevice({ filters: [filtro], optionalServices: [SERVICO] });
 }
-// Sem t, abre a lista de torres; com t, o Chrome mostra só aquela.
+// Torres que o Chrome já autorizou para esta página. Só existe com a opção descrita em #dica.
+async function autorizadas() {
+  const achadas = new Map();
+  try {
+    for (const d of await navigator.bluetooth?.getDevices?.() ?? []) {
+      const t = torres.get(d.name?.replace(/\s+/g, ' ').trim());
+      if (t) achadas.set(t, d);
+    }
+  } catch (e) { console.warn(e); }
+  return achadas;
+}
+// Sem t, abre a lista de torres; com t, usa a já autorizada ou, sem ela, o Chrome mostra só aquela.
 async function parear(t) {
+  if (t && !t.dispositivo && !demo) {
+    const d = (await autorizadas()).get(t);
+    if (d) t.vincular(d, true);
+  }
   if (t?.dispositivo) { await conectar(t); return sincronizar(); }
   try {
     const d = await pedirDispositivo(t ? { name: t.nome } : { namePrefix: PREFIXO });
@@ -581,11 +595,16 @@ if (demo) {
   $('adicionar').disabled = true;
   avisar('Este navegador não tem Bluetooth para páginas. Abra no Chrome ou Edge (Android, Windows ou Mac), por https ou localhost.', true);
 } else if (navigator.bluetooth.getDevices) {
-  // Alguns navegadores lembram as torres já autorizadas.
-  for (const d of await navigator.bluetooth.getDevices()) {
-    const t = torres.get(d.name?.replace(/\s+/g, ' ').trim());
-    if (t) { t.vincular(d, true); conectar(t).then(sincronizar); }
-  }
+  // O Chrome lembra as torres: conecta sozinho ao abrir.
+  for (const [t, d] of await autorizadas()) { t.vincular(d, true); conectar(t).then(sincronizar); }
+} else if (torres.size && !ler('sem-dica', false)) {
+  $('dica').hidden = false;
+  $('endereco').value = 'chrome://flags/#enable-web-bluetooth-new-permissions-backend';
+  $('endereco').onfocus = () => $('endereco').select();
+  $('copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText($('endereco').value); $('copiar').textContent = 'Copiado'; } catch { $('endereco').focus(); }
+  };
+  $('sem-dica').onclick = () => { gravar('sem-dica', true); $('dica').hidden = true; };
 }
 if ('serviceWorker' in navigator && !demo) {
   navigator.serviceWorker.register('sw.js');

@@ -25,6 +25,17 @@
 <div id="alertas" role="alert"></div>
 <p id="aviso" role="status" hidden></p>
 
+<details id="dica" hidden>
+  <summary>Reconectar sem escolher a torre na lista</summary>
+  <p>O Chrome esquece as torres quando a página fecha. Para ele lembrar, ative uma opção uma única vez em cada aparelho:</p>
+  <ol>
+    <li>Copie este endereço e abra-o em uma aba nova: <span class="copia"><input id="endereco" readonly aria-label="Endereço da opção do Chrome"><button id="copiar">Copiar</button></span></li>
+    <li>Na opção destacada, troque <b>Default</b> por <b>Enabled</b> e clique em <b>Relaunch</b>. O Chrome vai fechar e abrir de novo.</li>
+    <li>Volte aqui e reconecte cada torre pela lista uma última vez.</li>
+  </ol>
+  <button id="sem-dica" class="renomear">Não mostrar mais</button>
+</details>
+
 <main>
   <section id="sala" aria-label="Suas torres"></section>
 

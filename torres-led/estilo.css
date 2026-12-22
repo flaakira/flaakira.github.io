@@ -128,3 +128,9 @@ ul{list-style:none;margin:0;padding:0}
 @media(hover:none){.com-mouse{display:none}}
 @media(max-width:779px){.luz{height:110px}#sala{min-height:0}.torre{gap:4px;padding-bottom:4px}.torre .escolher{padding-top:8px}main{gap:10px}header{padding:8px 0}}
 @media(min-width:600px) and (max-height:500px){main{grid-template-columns:240px minmax(0,1fr);gap:24px}.luz{height:110px}#sala{border:0;align-self:start}}
+#dica{max-width:980px;margin:0 auto 12px;padding:4px 14px;background:var(--painel);border-radius:10px}
+#dica summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+#dica ol{padding-left:20px;margin:0}
+#dica li{margin-bottom:10px}
+.copia{display:flex;gap:8px;margin-top:6px}
+.copia input{flex:1;min-width:0;padding:10px 12px;background:var(--fundo);border:1px solid var(--traco);border-radius:10px}
