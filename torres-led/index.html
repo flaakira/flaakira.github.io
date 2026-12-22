@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17131c">
+<title>Torres</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Torres</h1>
+  <button id="adicionar" class="discreto">Adicionar torre</button>
+</header>
+<div id="alertas" role="alert"></div>
+<p id="aviso" role="status" hidden></p>
+
+<main>
+  <section id="sala" aria-label="Suas torres"></section>
+
+  <div id="controles">
+    <div id="tocando" hidden></div>
+    <nav role="tablist" aria-label="Controles">
+      <button role="tab" id="t-cor" aria-controls="p-cor" aria-selected="true">Cor</button>
+      <button role="tab" id="t-efeitos" aria-controls="p-efeitos" aria-selected="false">Efeitos</button>
+      <button role="tab" id="t-horarios" aria-controls="p-horarios" aria-selected="false">Horários</button>
+      <button role="tab" id="t-musica" aria-controls="p-musica" aria-selected="false">Música</button>
+      <button role="tab" id="t-cenas" aria-controls="p-cenas" aria-selected="false">Cenas</button>
+    </nav>
+
+    <label class="linha" id="l-brilho">Brilho <input id="brilho" type="range" min="1" max="100" value="100"><output id="v-brilho">100%</output></label>
+
+    <section id="p-cor" role="tabpanel" aria-labelledby="t-cor">
+      <div id="roda" role="img" aria-label="Roda de cores: toque ou arraste para escolher"><i id="pino"></i></div>
+      <div id="prontas" aria-label="Cores prontas"></div>
+      <label class="linha">Cor exata <input id="exata" type="color" value="#ff963c"></label>
+      <details id="corrigir">
+        <summary>As cores estão trocadas?</summary>
+        <p>Escolha a opção em que os três testes abaixo mostram a cor certa. Vale para as torres selecionadas e também para os efeitos.</p>
+        <div class="acoes">
+          <select id="ordem" aria-label="Ordem das cores">
+            <option value="123">Sem correção (RGB)</option>
+            <option value="132" selected>Verde e azul invertidos (RBG)</option>
+            <option value="213">Vermelho e verde invertidos (GRB)</option>
+            <option value="321">Vermelho e azul invertidos (BGR)</option>
+            <option value="231">As três trocadas (GBR)</option>
+            <option value="312">As três trocadas (BRG)</option>
+          </select>
+        </div>
+        <div class="acoes" id="provas"></div>
+      </details>
+    </section>
+
+    <section id="p-efeitos" role="tabpanel" aria-labelledby="t-efeitos" hidden>
+      <label class="linha">Velocidade <input id="velocidade" type="range" min="0" max="100" value="50"><output id="v-velocidade">50%</output></label>
+      <div class="filtros">
+        <select id="grupo" aria-label="Grupo de efeitos"></select>
+        <input id="busca" type="search" placeholder="Buscar efeito" aria-label="Buscar efeito">
+      </div>
+      <p class="nota">Passe o mouse sobre um efeito para vê-lo na torre desenhada, sem mudar a luz. A prévia é aproximada.</p>
+      <ul id="lista"></ul>
+    </section>
+
+    <section id="p-horarios" role="tabpanel" aria-labelledby="t-horarios" hidden>
+      <p>Os horários ficam gravados na torre e funcionam com o computador desligado, desde que ela continue na tomada. Para desligar depois da meia-noite, marque o dia seguinte.</p>
+      <div id="agendas"></div>
+    </section>
+
+    <section id="p-musica" role="tabpanel" aria-labelledby="t-musica" hidden>
+      <p>O microfone deste aparelho ouve a música: os graves puxam para tons quentes, os agudos para tons frios, e o volume controla a intensidade. O som não é gravado nem enviado.</p>
+      <div id="nivel"><i></i></div>
+      <label class="linha">Sensibilidade <input id="sensibilidade" type="range" min="1" max="10" value="5"></label>
+      <button id="ouvir" class="forte">Ouvir música</button>
+    </section>
+
+    <section id="p-cenas" role="tabpanel" aria-labelledby="t-cenas" hidden>
+      <div id="lista-cenas">
+        <p>Uma cena pode ter uma ou várias etapas: cores, efeitos ou luz apagada, nas duas torres juntas ou diferentes em cada uma.</p>
+        <div class="acoes">
+          <button id="nova-cena" class="forte">Nova cena</button>
+          <button id="capturar">Copiar o que está nas torres</button>
+          <select id="modelo" aria-label="Começar por um modelo"><option value="" hidden>Começar por um modelo</option></select>
+        </div>
+        <ul id="cenas"></ul>
+      </div>
+      <div id="editor" hidden>
+        <form id="form-cena">
+          <h2 id="titulo-editor">Nova cena</h2>
+          <input id="nome-cena" maxlength="30" required placeholder="Nome da cena" aria-label="Nome da cena" autocomplete="off">
+          <div id="modo" class="segmentos" role="group" aria-label="Torres">
+            <button type="button" data-modo="juntas">Torres iguais</button>
+            <button type="button" data-modo="separadas">Uma diferente da outra</button>
+          </div>
+          <div id="trilhas" class="acoes" role="group" aria-label="Torre que está sendo editada"></div>
+          <h3>Etapas</h3>
+          <ol id="etapas"></ol>
+          <div class="acoes">
+            <button type="button" id="mais-cor">Adicionar cor</button>
+            <button type="button" id="mais-efeitos">Adicionar efeitos</button>
+            <button type="button" id="mais-apagada">Adicionar pausa apagada</button>
+          </div>
+          <h3>Como tocar</h3>
+          <div class="opcoes">
+            <label>Ordem <select id="ordem-cena"><option value="seguida">Uma depois da outra</option><option value="vaivem">Ida e volta</option><option value="aleatoria">Aleatória</option></select></label>
+            <label>Repetição <select id="repetir"><option value="sempre">Repetir sempre</option><option value="vezes">Parar depois de algumas vezes</option></select></label>
+            <label id="l-vezes">Quantas vezes <input id="vezes" type="number" min="1" max="999" value="1"></label>
+            <label id="l-fim">No fim <select id="no-fim"><option value="manter">Manter a última etapa</option><option value="apagar">Apagar as torres</option></select></label>
+            <label class="marcar"><input id="suave" type="checkbox"> Passar de uma cor para outra aos poucos</label>
+          </div>
+          <p id="aviso-pc" class="nota">Esta cena é comandada pelo computador: ela só troca de etapa com o computador ligado e esta página aberta. Cenas de uma etapa só continuam sozinhas na torre.</p>
+          <div class="acoes fim">
+            <button type="button" id="ver-cena">Ver na tela</button>
+            <button type="button" id="testar-cena">Testar nas torres</button>
+            <button class="forte">Salvar cena</button>
+            <button type="button" id="cancelar-cena" class="renomear">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="escolha" aria-labelledby="titulo-escolha">
+  <h2 id="titulo-escolha"></h2>
+  <div class="filtros">
+    <select id="grupo-escolha" aria-label="Grupo de efeitos"></select>
+    <input id="busca-escolha" type="search" placeholder="Buscar efeito" aria-label="Buscar efeito">
+  </div>
+  <ul id="lista-escolha"></ul>
+  <div class="acoes">
+    <button id="confirmar-escolha" class="forte"></button>
+    <button id="marcar-todos"></button>
+    <button id="cancelar-escolha" class="renomear">Cancelar</button>
+  </div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
