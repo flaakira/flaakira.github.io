@@ -199,8 +199,8 @@ function incluir(nome) {
   const escolher = el('button', { className: 'escolher' }, luz, el('i', { className: 'base' }), marca);
   const renomear = el('button', { className: 'renomear', textContent: 'Renomear' });
   const acao = el('button');
-  const esquecer = el('button', { className: 'renomear', textContent: 'Remover do histórico' });
-  t.ui = { tela, luz, escolher, info, acao, marca, esquecer, raiz: el('div', {}, escolher, info, acao, renomear, esquecer) };
+  const esquecer = el('button', { className: 'renomear', textContent: 'Remover' });
+  t.ui = { tela, luz, escolher, info, acao, marca, esquecer, raiz: el('div', {}, escolher, info, acao, el('div', { className: 'gestos' }, renomear, esquecer)) };
   esquecer.onclick = () => { if (confirm(`Remover ${rotulo(t)} do histórico? O nome e os horários continuam salvos.`)) esquecerTorre(t); };
   renomear.onclick = () => editarNome(t, renomear);
   escolher.onclick = () => {
@@ -373,6 +373,22 @@ function listar() {
 $('grupo').onchange = () => { $('busca').value = ''; listar(); };
 $('busca').oninput = listar;
 
+/* No celular, a tela apagada congela a página: fica acesa enquanto a cena ou a música toca. */
+const celular = matchMedia('(pointer: coarse)');
+let vigilia = null, pedindoVigilia = false;
+async function manterTela() {
+  const precisa = () => celular.matches && !document.hidden && !!(musica || cenas?.ativa());
+  if (!precisa()) { vigilia?.release(); vigilia = null; return; }
+  if (vigilia || pedindoVigilia || !navigator.wakeLock) return;
+  pedindoVigilia = true;
+  try {
+    const v = vigilia = await navigator.wakeLock.request('screen');
+    v.addEventListener('release', () => { if (vigilia === v) vigilia = null; });
+    if (!precisa()) { v.release(); vigilia = null; }
+  } catch { /* economia de bateria pode recusar */ } finally { pedindoVigilia = false; }
+}
+document.addEventListener('visibilitychange', manterTela);
+
 /* ---------- música ---------- */
 let musica = null;
 function pararMusica() {
@@ -381,6 +397,7 @@ function pararMusica() {
   musica.fluxo.getTracks().forEach((f) => f.stop());
   musica.audio.close();
   musica = null;
+  manterTela();
   $('nivel').firstChild.style.width = 0;
   $('ouvir').textContent = 'Ouvir música';
 }
@@ -413,6 +430,7 @@ $('ouvir').onclick = async () => {
     alvo().filter((t) => t.status === 'conectada').forEach((t) => t.cor(hsvRgb(matiz, 1).map((x) => Math.round(x * v))));
   }, 160);
   musica = { audio, fluxo, relogio };
+  manterTela();
   $('ouvir').textContent = 'Parar';
 };
 
@@ -528,7 +546,7 @@ function desligouPorHorario(t, de, ate) {
 cenas = iniciarCenas({
   $, el, torres, escolhidas, rotulo, ler, gravar, avisar, hex, deHex, PRONTAS, semAcento, miniatura, sincronizar, desligouPorHorario,
   favoritos: () => favoritos,
-  antesDeTocar: pararMusica,
+  antesDeTocar: pararMusica, manterTela,
   preverNaTorre: (t, etapa) => { previas.set(t, etapa); desenharTorre(t); animar(); },
   limparPrevias: () => { const ts = [...previas.keys()]; previas.clear(); ts.forEach(desenharTorre); },
 });

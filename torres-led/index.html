@@ -10,6 +10,14 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<form id="entrada" hidden>
+  <h1>Torres</h1>
+  <label for="senha">Senha</label>
+  <input id="senha" type="password" inputmode="numeric" autocomplete="current-password" required aria-describedby="erro-senha">
+  <button id="entrar" class="forte">Entrar</button>
+  <p id="erro-senha" role="alert"></p>
+</form>
+<div id="app" hidden>
 <header>
   <h1>Torres</h1>
   <button id="adicionar" class="discreto">Adicionar torre</button>
@@ -59,12 +67,12 @@
         <select id="grupo" aria-label="Grupo de efeitos"></select>
         <input id="busca" type="search" placeholder="Buscar efeito" aria-label="Buscar efeito">
       </div>
-      <p class="nota">Passe o mouse sobre um efeito para vê-lo na torre desenhada, sem mudar a luz. A prévia é aproximada.</p>
+      <p class="nota"><span class="com-mouse">Passe o mouse sobre um efeito para vê-lo na torre desenhada, sem mudar a luz.</span> As faixas mostram uma prévia aproximada de cada efeito.</p>
       <ul id="lista"></ul>
     </section>
 
     <section id="p-horarios" role="tabpanel" aria-labelledby="t-horarios" hidden>
-      <p>Os horários ficam gravados na torre e funcionam com o computador desligado, desde que ela continue na tomada. Para desligar depois da meia-noite, marque o dia seguinte.</p>
+      <p>Os horários ficam gravados na torre e funcionam com o celular ou o computador desligado, desde que ela continue na tomada. Para desligar depois da meia-noite, marque o dia seguinte.</p>
       <div id="agendas"></div>
     </section>
 
@@ -109,7 +117,7 @@
             <label id="l-fim">No fim <select id="no-fim"><option value="manter">Manter a última etapa</option><option value="apagar">Apagar as torres</option></select></label>
             <label class="marcar"><input id="suave" type="checkbox"> Passar de uma cor para outra aos poucos</label>
           </div>
-          <p id="aviso-pc" class="nota">Esta cena é comandada pelo computador: ela só troca de etapa com o computador ligado e esta página aberta. Cenas de uma etapa só continuam sozinhas na torre.</p>
+          <p id="aviso-pc" class="nota">Esta cena é comandada por este aparelho: ela só troca de etapa com esta página aberta e perto das torres. No celular, deixe a página na tela. Cenas de uma etapa só continuam sozinhas na torre.</p>
           <div class="acoes fim">
             <button type="button" id="ver-cena">Ver na tela</button>
             <button type="button" id="testar-cena">Testar nas torres</button>
@@ -134,6 +142,7 @@
     <button id="cancelar-escolha" class="renomear">Cancelar</button>
   </div>
 </dialog>
-<script type="module" src="app.js"></script>
+</div>
+<script type="module" src="entrada.js"></script>
 </body>
 </html>

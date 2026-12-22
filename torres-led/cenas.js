@@ -88,6 +88,7 @@ export function iniciarCenas(x) {
   $('tocando').append(textoBarra, bPausar, botao('Próxima etapa', () => { tocando.proxima(); if (!tocando.viva) tocando = null; x.sincronizar(); mostrarBarra(); ajustarRelogio(); }), botao('Parar', parar));
   function mostrarBarra() {
     $('tocando').hidden = !tocando;
+    x.manterTela();
     if (!tocando) return;
     const [q, ...outras] = tocando.trilhas;
     const texto = `${tocando.pausada ? 'Em pausa' : 'Tocando'}: ${tocando.cena.nome}` + (outras.length ? '' : `, etapa ${q.ordem[q.pos] + 1} de ${q.etapas.length}`);
@@ -383,6 +384,7 @@ export function iniciarCenas(x) {
   lerOpcoes(); listarCenas();
   return {
     soltar, parar,
+    ativa: () => !!tocando,
     ajustar: (campo, v) => { if (tocando) tocando.ajuste[campo] = v; },
     // Trocar de aba ou de torre selecionada atualiza a etapa desenhada.
     rever: () => { if (!r) return; if ($('p-cenas').hidden) { if (previa) pararPrevia(); x.limparPrevias(); } else if (!previa) preverEtapa(); },

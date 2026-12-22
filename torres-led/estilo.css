@@ -117,6 +117,14 @@ ul{list-style:none;margin:0;padding:0}
 #escolha::backdrop{background:#000a}
 #lista-escolha{flex:1;min-height:120px;overflow:auto;border-block:1px solid var(--traco)}
 .opcao{width:100%;display:flex;align-items:center;gap:14px;min-height:46px;padding:6px 8px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer}
+#entrada{min-height:80vh;max-width:280px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#entrada h1{margin-bottom:10px}
+#senha{min-height:48px;padding:10px 12px;background:var(--painel);border:1px solid var(--traco);border-radius:10px}
+#erro-senha{margin:0;min-height:1.5em;color:#ffb3a5}
 @media(max-width:420px){#lista [data-id]{grid-template-columns:84px minmax(0,1fr)}.mini{width:84px}nav button{font-size:.88rem}}
 @media(min-width:780px){main{grid-template-columns:330px minmax(0,1fr);gap:44px}#sala{border:0;align-self:start;position:sticky;top:20px}.luz{height:330px}}
-
+.gestos{display:flex;flex-wrap:wrap;justify-content:center;width:100%}
+.gestos .renomear{padding:10px 8px}
+@media(hover:none){.com-mouse{display:none}}
+@media(max-width:779px){.luz{height:110px}#sala{min-height:0}.torre{gap:4px;padding-bottom:4px}.torre .escolher{padding-top:8px}main{gap:10px}header{padding:8px 0}}
+@media(min-width:600px) and (max-height:500px){main{grid-template-columns:240px minmax(0,1fr);gap:24px}.luz{height:110px}#sala{border:0;align-self:start}}
